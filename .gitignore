@@ -1,0 +1,25 @@
+# Dependencies and generated media
+node_modules/
+.video-venv/
+.venv/
+__pycache__/
+dist/
+out/
+renders/
+*.webm
+*.mp4
+*.wav
+*.mp3
+*.zip
+*.log
+
+# Private credentials and configuration
+.env
+.env.*
+!.env.example
+*.dpapi
+*.key
+*.pem
+auth.json
+settings.json
+credentials.json

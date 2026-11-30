@@ -1,0 +1,7 @@
+{
+  "name":"frameforge-video-tools",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "description":"Local optional video production dependencies for FrameForge"
+}
