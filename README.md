@@ -13,3 +13,14 @@
 
 
 
+
+## Инструменты анимации и монтажа
+
+Запустите INSTALL-VIDEO-TOOLS.cmd из папки проекта. Установщик загружает официальные пакеты через npm, PyPI и Windows Package Manager, создаёт отдельное Python-окружение и ставит навыки Codex из официальных репозиториев Remotion и PixiJS. Для загрузки потребуется интернет. Подтвердите стандартные запросы Windows Package Manager при необходимости.
+
+- Remotion, React, PixiJS;
+- FFmpeg и FFprobe;
+- Python 3.11, Manim, OpenAI Whisper и OpenTimelineIO;
+- remotion-dev/skills и pixijs/pixijs-skills для Codex.
+
+Проверьте отчёт video-tools-install.log. Установка зависимостей не заменяет разработку нового анимационного движка; текущий FrameForge продолжит работать на Canvas до интеграции Remotion. Модели Whisper и браузер Remotion могут потребовать отдельной загрузки при первом запуске.
