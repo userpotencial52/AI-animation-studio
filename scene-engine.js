@@ -7,8 +7,27 @@ function rr(g,x,y,w,h,r,fill,stroke){g.beginPath();g.roundRect(x,y,w,h,Math.min(
 function ellipse(g,x,y,rx,ry,fill,stroke){g.beginPath();g.ellipse(x,y,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.stroke()}}
 function line(g,pts,stroke,width=4){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineCap='round';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
 function polygon(g,pts,fill){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill()}
-function human(g,w,h,o,t){let s=Math.min(w/155,h/300);g.save();g.scale(s,s);const ink='#26323e',skin=color(o.secondary,'#f0bc91'),shirt=color(o.color,'#d87560'),walk=o.motion==='walk',bend=Math.sin(t*7)*22;ellipse(g,0,143,57,13,'#00000020');line(g,[[-22,55],[-25+(walk?bend:0),110],[-29+(walk?bend:0),139]],ink,23);line(g,[[22,55],[26-(walk?bend:0),110],[33-(walk?bend:0),139]],ink,23);rr(g,-49,-48,98,119,24,shirt,ink);line(g,[[-42,-25],[-67,20],[-63,58]],ink,18);const arm=o.motion==='gesture'?-65+Math.sin(t*4)*20:25;line(g,[[42,-25],[70,arm],[82,arm-10]],ink,18);ellipse(g,-63,60,10,10,skin);ellipse(g,82,arm-10,10,10,skin);rr(g,-13,-72,26,32,8,skin);ellipse(g,0,-98,42,48,skin,ink);g.beginPath();g.arc(0,-106,43,Math.PI,Math.PI*2);g.fillStyle='#3a302f';g.fill();ellipse(g,-15,-99,4,6,ink);ellipse(g,15,-99,4,6,ink);line(g,[[-12,-77],[0,-73],[12,-77]],ink,3);g.restore()}
-function backdrop(g,p,bg,t){const [sky,ground,accent]=p;let grad=g.createLinearGradient(0,0,0,720);grad.addColorStop(0,sky);grad.addColorStop(1,ground);g.fillStyle=grad;g.fillRect(0,0,1280,720);
+function human(g,w,h,o,t){
+ const scale=Math.min(w/155,h/300),ink='#293845',skin=color(o.secondary,'#f0bc91'),shirt=color(o.color,'#d87560'),walk=o.motion==='walk',gesture=o.motion==='gesture';
+ g.save();g.scale(scale,scale);
+ const sway=walk?Math.sin(t*7):0,bob=walk?Math.abs(sway)*4:Math.sin(t*2)*1.3;
+ const hip=[0,53+bob],leftShoulder=[-40,-24+bob],rightShoulder=[40,-24+bob];
+ const leftElbow=[-57,15+bob],rightElbow=gesture?[67,-20+bob]:[59,15+bob];
+ const leftHand=[-51+8*sway,55+bob],rightHand=gesture?[91,-28+Math.sin(t*3)*9+bob]:[52-8*sway,55+bob];
+ const leftKnee=[-26+25*sway,96],rightKnee=[26-25*sway,96],leftFoot=[-33+33*sway,141],rightFoot=[33-33*sway,141];
+ ellipse(g,0,147,61,12,'#00000025');
+ function limb(a,b,c,width,fill){line(g,[a,b,c],ink,width+4);line(g,[a,b,c],fill,width);ellipse(g,b[0],b[1],width/2,width/2,fill)}
+ limb([hip[0]-19,hip[1]],leftKnee,leftFoot,22,'#526579');limb([hip[0]+19,hip[1]],rightKnee,rightFoot,22,'#526579');
+ rr(g,leftFoot[0]-16,leftFoot[1]-5,31,13,6,ink);rr(g,rightFoot[0]-16,rightFoot[1]-5,31,13,6,ink);
+ limb(leftShoulder,leftElbow,leftHand,17,shirt);limb(rightShoulder,rightElbow,rightHand,17,shirt);
+ rr(g,-49,-48+bob,98,112,25,shirt,ink);rr(g,-13,-71+bob,26,30,8,skin);
+ ellipse(g,0,-99+bob,42,47,skin,ink);ellipse(g,-43,-98+bob,7,11,skin);ellipse(g,43,-98+bob,7,11,skin);
+ g.beginPath();g.arc(0,-106+bob,43,Math.PI,Math.PI*2);g.fillStyle='#3a302f';g.fill();
+ ellipse(g,-15,-99+bob,4,6,ink);ellipse(g,15,-99+bob,4,6,ink);line(g,[[-12,-78+bob],[0,-74+bob],[12,-78+bob]],ink,3);
+ ellipse(g,leftHand[0],leftHand[1],11,12,skin,ink);ellipse(g,rightHand[0],rightHand[1],11,12,skin,ink);
+ if(o.held){const item={...o.held,x:rightHand[0]+5,y:rightHand[1]-7,w:Math.min(44,o.held.w/scale),h:Math.min(68,o.held.h/scale),motion:'none'};object(g,item,0,['#dce9ef','#a4b8bf','#406779','#e9a047'])}
+ g.restore()
+}function backdrop(g,p,bg,t){const [sky,ground,accent]=p;let grad=g.createLinearGradient(0,0,0,720);grad.addColorStop(0,sky);grad.addColorStop(1,ground);g.fillStyle=grad;g.fillRect(0,0,1280,720);
  if(['shop','office','home','hospital','station','school'].includes(bg)){g.fillStyle=ground;g.fillRect(0,465,1280,255);for(let x=0;x<1280;x+=160)line(g,[[x,465],[640+(x-640)*1.6,720]],'#ffffff30',2);line(g,[[0,465],[1280,465]],'#ffffff55',5);rr(g,75,58,270,310,12,'#eaf3f4',accent);line(g,[[210,61],[210,366]],accent,6);line(g,[[75,210],[345,210]],accent,6);
  if(bg==='shop'){for(let x of [420,780,1040]){rr(g,x,115,185,340,8,'#57493f');for(let y of [150,230,310,390]){for(let j=0;j<5;j++)rr(g,x+10+j*33,y,24,42,4,[p[3],'#ba7163','#75a799'][j%3]);rr(g,x,y+45,185,9,3,'#e0b58e')}}}else{rr(g,900,100,230,285,8,'#d5e4e8',accent);rr(g,925,125,180,235,4,sky)}
  }else if(bg==='forest'||bg==='desert'){polygon(g,[[0,470],[200,270],[370,460],[680,180],[950,470],[1150,290],[1280,460],[1280,720],[0,720]],accent);g.fillStyle=ground;g.fillRect(0,490,1280,230);if(bg==='forest')for(let k=0;k<8;k++){let x=k*175+45;rr(g,x,260,22,250,2,'#72513f');polygon(g,[[x-85,350],[x+11,115],[x+100,350]],'#416f63');polygon(g,[[x-100,440],[x+11,200],[x+120,440]],'#315f51')}}
@@ -36,5 +55,11 @@ function object(g,o,t,p){let w=Math.max(8,safe(o.w,100)),h=Math.max(8,safe(o.h,1
 }
 function fallback(s,i){const q=String(s.visual+' '+s.setting+' '+s.subject+' '+s.narration).toLowerCase();let bg=/магазин|касс|shop|store|хлеб/.test(q)?'shop':/автобус|станци|bus|station/.test(q)?'station':/лес|forest|tree/.test(q)?'forest':/мир|планет|глобус|world|globe/.test(q)?'map':/комнат|дом|home|room/.test(q)?'home':/телефон|phone|интернет/.test(q)?'office':'city';const items=[];const put=(kind,x,y,w,h,motion='none',color='#e5aa62')=>items.push({kind,x,y,w,h,motion,color,secondary:'#e5eef0',speed:1,label:''});if(bg==='map'){put('globe',820,310,370,370,'pulse');put('phone',410,370,180,300,'shake');put('wifi',820,300,150,150,'blink','#d87560')}else if(bg==='shop'){put('counter',750,480,470,215);put('person',860,350,160,300,'gesture','#659e9e');put('person',330,385,160,300,'gesture','#d87560');put('terminal',620,355,110,110,'pulse');put('bread',725,385,145,62);put('coin',500,380,55,55,'spin')}else if(bg==='station'){put('bus',820,440,570,260,'slide','#e3a84e');put('person',240,420,150,280,'gesture');put('phone',430,360,105,190,'pulse')}else{put('person',350,388,180,330,'gesture',i%2?'#709ca9':'#cd795f');if(/телефон|phone|интернет/.test(q))put('phone',790,340,220,380,'pulse');else if(/час|clock/.test(q))put('clock',790,330,280,280,'pulse');else put('rect',820,345,300,200,'float','#96b4b0')}
 return {background:bg,palette:['day','warm','cool','night'][i%4],camera:i%2?'pan':'push',objects:items}}
-window.FrameForgeScene={draw(g,s,t,i){const d=s.design&&Array.isArray(s.design.objects)&&s.design.objects.length?s.design:fallback(s,i);const p=palettes[d.palette]||palettes.day;g.save();g.fillStyle=p[0];g.fillRect(0,0,1280,720);const z=d.camera==='push'?1+.045*Math.min(1,t/6):d.camera==='pan'?1.035:1;g.translate(640,360);g.scale(z,z);g.translate(-640+(d.camera==='pan'?Math.sin(t*.35)*14:0),-360);backdrop(g,p,d.background,t);for(const o of d.objects.slice(0,48))object(g,o,t,p);g.restore()},fallback};
+window.FrameForgeScene={draw(g,s,t,i){const d=s.design&&Array.isArray(s.design.objects)&&s.design.objects.length?s.design:fallback(s,i);const p=palettes[d.palette]||palettes.day;g.save();g.fillStyle=p[0];g.fillRect(0,0,1280,720);const z=d.camera==='push'?1+.045*Math.min(1,t/6):d.camera==='pan'?1.035:1;g.translate(640,360);g.scale(z,z);g.translate(-640+(d.camera==='pan'?Math.sin(t*.35)*14:0),-360);backdrop(g,p,d.background,t);const objects=d.objects.slice(0,48).filter(o=>o&&typeof o.kind==='string');const linked=new Map(),used=new Set();
+for(const person of objects.filter(o=>o.kind==='person'&&o.motion==='gesture')){
+ const candidates=objects.filter(o=>['phone','coin','bread'].includes(o.kind)&&!used.has(o)&&Math.abs(safe(o.x)-safe(person.x))<Math.max(100,safe(person.w)*.8)&&Math.abs(safe(o.y)-safe(person.y))<Math.max(100,safe(person.h)*.6)&&safe(o.w)<safe(person.w)*.65);
+ if(candidates.length){const item=candidates[0];linked.set(person,item);used.add(item)}
+}
+for(const o of objects){if(used.has(o))continue;object(g,linked.has(o)?{...o,held:linked.get(o)}:o,t,p)}g.restore()},fallback,validate(s){const d=s.design;if(!d||!Array.isArray(d.objects)||!d.objects.length)return ['Нет AI-композиции'];const warnings=[];for(const o of d.objects){if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||!Number.isFinite(o.w)||!Number.isFinite(o.h)||o.w<=0||o.h<=0){warnings.push('Некорректные размеры объекта');continue}if(o.x+o.w/2<0||o.x-o.w/2>1280||o.y+o.h/2<0||o.y-o.h/2>720)warnings.push('Объект вне кадра: '+o.kind);if(o.kind==='person'&&(o.w<35||o.h<70))warnings.push('Персонаж слишком мал');if(o.kind==='person'&&o.motion==='spin')warnings.push('Некорректное движение персонажа') }return [...new Set(warnings)]}};
 })();
+
